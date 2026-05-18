@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SALON LEA — Premium Hair & Color Studio Prague</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #fff8f2;
+    --rose-pale: #f5e6e0;
+    --rose-mist: #e8c5b8;
+    --rose-deep: #c47f6b;
+    --gold: #c9a96e;
+    --gold-bright: #e8c97a;
+    --obsidian: #0a0806;
+    --charcoal: #1a1410;
+    --ink: #2a1f18;
+    --neon-rose: #ff6b9d;
+    --neon-gold: #ffd166;
+    --glass-bg: rgba(255,248,242,0.06);
+    --glass-border: rgba(201,169,110,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; scroll-behavior: smooth; }
+  body {
+    background: var(--obsidian);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+  #webgl-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #scroll-container { position: relative; z-index: 1; }
+
+  /* NAVBAR */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 22px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,8,6,0.4);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid var(--glass-border);
+    transition: padding 0.4s ease;
+  }
+  #navbar.scrolled { padding: 14px 48px; }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--cream);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    align-items: center;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,248,242,0.65);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .lang-switcher {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .lang-btn {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    padding: 5px 10px;
+    border: 1px solid rgba(201,169,110,0.3);
+    background: transparent;
+    color: rgba(255,248,242,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,169,110,0.08);
+  }
+
+  /* SECTIONS */
+  section { position: relative; }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .hero-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    opacity: 0;
+    transform: translateY(40px);
+    margin-bottom: 10px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--rose-mist);
+  }
+  .hero-subtitle {
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(255,248,242,0.45);
+    margin-top: 26px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  .scroll-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,248,242,0.35);
+    text-transform: uppercase;
+  }
+
+  /* DIAGONAL MATRIX SECTION */
+  #services-section {
+    min-height: 200vh;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  #services-pin-wrapper {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .section-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--cream);
+    text-align: center;
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .section-label span { color: var(--gold); font-style: italic; }
+
+  /* BENTO GRID */
+  #bento-wrapper {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+  #bento-grid {
+    display: grid;
+    grid-template-columns: 420px 280px;
+    grid-template-rows: 260px 260px;
+    gap: 16px;
+    transform-origin: center center;
+  }
+  .bento-card {
+    position: relative;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(140%);
+    overflow: hidden;
+    transition: border-color 0.4s;
+    will-change: transform;
+  }
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.06) 0%, transparent 60%, rgba(196,127,107,0.04) 100%);
+    pointer-events: none;
+  }
+  .bento-card:hover { border-color: rgba(201,169,110,0.45); }
+  .bento-card.large { grid-row: span 2; }
+  .bento-inner {
+    position: absolute;
+    inset: 0;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .bento-number {
+    position: absolute;
+    top: 24px; right: 28px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(201,169,110,0.15);
+    line-height: 1;
+  }
+  .bento-tag {
+    font-size: 0.52rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .bento-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+  .bento-desc {
+    font-size: 0.7rem;
+    line-height: 1.75;
+    color: rgba(255,248,242,0.55);
+    filter: blur(6px);
+    transition: filter 0.6s ease;
+    letter-spacing: 0.04em;
+  }
+  .bento-card:hover .bento-desc { filter: blur(0); }
+  .bento-price {
+    margin-top: 18px;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .bento-accent-line {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(to right, var(--gold), var(--neon-rose));
+    transition: width 0.5s ease;
+  }
+  .bento-card:hover .bento-accent-line { width: 100%; }
+
+  /* DATA PULSE LABELS */
+  .data-pulse {
+    position: fixed;
+    font-size: 0.52rem;
+    letter-spacing: 0.4em;
+    font-weight: 500;
+    color: var(--neon-rose);
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(255,107,157,0.8);
+  }
+
+  /* STYLISTS SECTION */
+  #stylists-section {
+    min-height: 100vh;
+    padding: 140px 48px 120px;
+    position: relative;
+  }
+  .section-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    color: var(--cream);
+  }
+  .section-heading em { font-style: italic; color: var(--rose-mist); }
+  .section-subheading {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,248,242,0.35);
+    margin-bottom: 72px;
+  }
+  .stylists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .stylist-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,248,242,0.03);
+    transition: border-color 0.4s;
+  }
+  .stylist-card:hover { border-color: var(--gold); }
+  .stylist-portrait {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    filter: grayscale(100%) brightness(0.7);
+    transition: filter 0.6s ease, transform 0.6s ease;
+    display: block;
+  }
+  .stylist-card:hover .stylist-portrait {
+    filter: grayscale(0%) brightness(0.9);
+    transform: scale(1.04);
+  }
+  .stylist-portrait-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 40px;
+    background: var(--charcoal);
+    position: relative;
+    overflow: hidden;
+    filter: grayscale(100%);
+    transition: filter 0.6s ease;
+  }
+  .stylist-card:hover .stylist-portrait-placeholder { filter: grayscale(0%); }
+  .stylist-portrait-placeholder svg {
+    width: 55%;
+    height: auto;
+    opacity: 0.2;
+    transition: opacity 0.4s;
+  }
+  .stylist-card:hover .stylist-portrait-placeholder svg { opacity: 0.35; }
+  .stylist-portrait-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #2a1f18 0%, #1a1410 50%, #0d0a07 100%);
+  }
+  .stylist-silhouette {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 80%;
+    background: linear-gradient(180deg, transparent 0%, rgba(201,169,110,0.08) 40%, rgba(201,169,110,0.15) 100%);
+    clip-path: polygon(30% 0%, 70% 0%, 85% 100%, 15% 100%);
+  }
+  .stylist-info {
+    padding: 24px 22px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .stylist-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .stylist-role {
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .stylist-bio {
+    font-size: 0.68rem;
+    line-height: 1.7;
+    color: rgba(255,248,242,0.45);
+  }
+  .stylist-specialty {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .specialty-tag {
+    font-size: 0.52rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid rgba(201,169,110,0.25);
+    color: rgba(201,169,110,0.65);
+    transition: all 0.3s;
+  }
+  .stylist-card:hover .specialty-tag {
+    border-color: rgba(201,169,110,0.55);
+    color: var(--gold);
+  }
+
+  /* MAP SECTION */
+  #map-section {
+    padding: 120px 48px;
+    position: relative;
+  }
+  .map-container {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 40px;
+    align-items: start;
+  }
+  .map-iframe-wrapper {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+  }
+  .map-iframe-wrapper iframe {
+    width: 100%;
+    height: 480px;
+    border: none;
+    display: block;
+    filter: invert(90%) hue-rotate(180deg) brightness(0.85) saturate(0.9);
+  }
+  .map-overlay-corner {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .map-overlay-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .map-overlay-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .map-overlay-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .map-overlay-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+  .map-info {
+    padding-top: 16px;
+  }
+  .map-info-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .map-address {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+  .map-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .map-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+  }
+  .map-detail-label {
+    font-size: 0.52rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255,248,242,0.35);
+  }
+  .map-detail-value {
+    font-size: 0.75rem;
+    color: rgba(255,248,242,0.7);
+    letter-spacing: 0.06em;
+  }
+  .map-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 14px 28px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    text-decoration: none;
+  }
+  .map-cta-btn:hover {
+    background: var(--gold);
+    color: var(--obsidian);
+  }
+  .map-cta-btn svg { width: 14px; height: 14px; transition: transform 0.3s; }
+  .map-cta-btn:hover svg { transform: translateX(4px); }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 48px 40px;
+    border-top: 1px solid rgba(201,169,110,0.12);
+    position: relative;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    max-width: 1100px;
+    margin: 0 auto 60px;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--cream);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline {
+    font-size: 0.65rem;
+    line-height: 1.9;
+    color: rgba(255,248,242,0.4);
+    max-width: 280px;
+  }
+  .footer-col-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 22px;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .footer-links a {
+    font-size: 0.7rem;
+    color: rgba(255,248,242,0.45);
+    text-decoration: none;
+    transition: color 0.3s;
+    letter-spacing: 0.05em;
+  }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 28px;
+    border-top: 1px solid rgba(201,169,110,0.08);
+  }
+  .footer-copy {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: rgba(255,248,242,0.25);
+  }
+  .footer-social {
+    display: flex;
+    gap: 18px;
+  }
+  .footer-social a {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,248,242,0.3);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-social a:hover { color: var(--gold); }
+
+  /* PARTICLE CANVAS OVERLAY */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  /* DIAGONAL LINE DECORATION */
+  .diag-deco {
+    position: absolute;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* GOLD DIVIDER */
+  .gold-divider {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 auto 56px;
+    max-width: 1100px;
+  }
+  .gold-divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+  .gold-divider-diamond {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+
+  /* PRELOADER */
+  #preloader {
+    position: fixed;
+    inset: 0;
+    background: var(--obsidian);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  .preloader-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.5em;
+    font-weight: 300;
+    color: var(--cream);
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  .preloader-logo span { color: var(--gold); }
+  .preloader-bar-wrap {
+    width: 200px;
+    height: 1px;
+    background: rgba(201,169,110,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .preloader-bar {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: var(--gold);
+    width: 0;
+  }
+  .preloader-counter {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: rgba(255,248,242,0.3);
+  }
+
+  /* SCROLL PROGRESS BAR */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), var(--neon-rose));
+    z-index: 200;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* TESTIMONIALS STRIP */
+  #testimonials-section {
+    padding: 80px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .testimonial-track {
+    display: flex;
+    gap: 40px;
+    animation: testimonialScroll 30s linear infinite;
+    width: max-content;
+  }
+  @keyframes testimonialScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .testimonial-item {
+    flex-shrink: 0;
+    width: 340px;
+    padding: 28px 28px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,248,242,0.025);
+    backdrop-filter: blur(12px);
+  }
+  .testimonial-stars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .testimonial-stars span {
+    color: var(--gold);
+    font-size: 0.75rem;
+  }
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.65;
+    color: rgba(255,248,242,0.7);
+    margin-bottom: 14px;
+  }
+  .testimonial-author {
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  @media (max-width: 900px) {
+    #navbar { padding: 18px 24px; }
+    .nav-links { display: none; }
+    .stylists-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .map-container { grid-template-columns: 1fr; }
+    #bento-grid { grid-template-columns: 320px 220px; grid-template-rows: 200px 200px; }
+  }
+  @media (max-width: 600px) {
+    .stylists-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    #bento-grid { grid-template-columns: 280px; grid-template-rows: repeat(3, 200px); }
+    .bento-card.large { grid-row: span 1; }
+    .hero-title { font-size: clamp(3rem, 14vw, 5rem); }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-logo">SALON <span>LEA</span></div>
+  <div class="preloader-bar-wrap"><div class="preloader-bar" id="pbar"></div></div>
+  <div class="preloader-counter" id="pcounter">0%</div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- WEBGL CANVAS -->
+<canvas id="webgl-canvas"></canvas>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- DATA PULSE LABELS -->
+<div class="data-pulse" id="pulse-1">BALAYAGE</div>
+<div class="data-pulse" id="pulse-2">HAIRCUT</div>
+<div class="data-pulse" id="pulse-3">EXTENSIONS</div>
+<div class="data-pulse" id="pulse-4">PRAGUE 1</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-logo" href="#hero">SALON <span>LEA</span></a>
+  <ul class="nav-links">
+    <li><a href="#services-section" data-i18n="nav_services">Services</a></li>
+    <li><a href="#stylists-section" data-i18n="nav_stylists">Stylists</a></li>
+    <li><a href="#map-section" data-i18n="nav_contact">Contact</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('cz')">CZ</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</nav>
+
+<!-- SCROLL CONTAINER -->
+<div id="scroll-container">
+
+  <!-- HERO SECTION -->
+  <section id="hero">
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow">Premium Hair &amp; Color Studio — Prague 1</div>
+    <h1 class="hero-title"><em>Salon</em><br>LEA</h1>
+    <p class="hero-subtitle" data-i18n="hero_subtitle">Where Artistry Meets Luxury · Anenské Náměstí</p>
+    <div class="hero-scroll-hint" id="scroll-hint">
+      <div class="scroll-line"></div>
+      <span class="scroll-label" data-i18n="scroll_label">Discover</span>
+    </div>
+  </section>
+
+  <!-- SERVICES / BENTO SECTION -->
+  <section id="services-section">
+    <div id="services-pin-wrapper">
+      <div class="section-label" id="services-label">
+        <span data-i18n="services_title">Signature</span> Services
+      </div>
+      <div id="bento-wrapper">
+        <div id="bento-grid">
+
+          <!-- Card 1: Large — Color -->
+          <div class="bento-card large" id="bento-1" data-tilt>
+            <div class="bento-inner">
+              <div class="bento-number">01</div>
+              <div class="bento-tag" data-i18n="service1_tag">Color Mastery</div>
+              <h3 class="bento-title" data-i18n="service1_title">Premium<br>Hair Coloring</h3>
+              <p class="bento-desc" data-i18n="service1_desc">Hand-painted balayage, precision highlights, and full-spectrum color treatments tailored to your unique bone structure and lifestyle. We use only Kérastase &amp; L'Oréal Professionnel.</p>
+              <div class="bento-price" data-i18n="service1_price">From 2,800 CZK · 90–180 min</div>
+            </div>
+            <div class="bento-accent-line"></div>
+          </div>
+
+          <!-- Card 2: Haircuts -->
+          <div class="bento-card" id="bento-2" data-tilt>
+            <div class="bento-inner">
+              <div class="bento-number">02</div>
+              <div class="bento-tag" data-i18n="service2_tag">Precision Cut</div>
+              <h3 class="bento-title" data-i18n="service2_title">Bespoke<br>Haircuts</h3>
+              <p class="bento-desc" data-i18n="service2_desc">Architectural cuts sculpted to your face shape. From razor-sharp bobs to effortless layers.</p>
+              <div class="bento-price" data-i18n="service2_price">From 950 CZK · 45–60 min</div>
+            </div>
+            <div class="bento-accent-line"></div>
+          </div>
+
+          <!-- Card 3: Extensions -->
+          <div class="bento-card" id="bento-3" data-tilt>
+            <div class="bento-inner">
+              <div class="bento-number">03</div>
+              <div class="bento-tag" data-i18n="service3_tag">Luxury Volume</div>
+              <h3 class="bento-title" data-i18n="service3_title">Hair<br>Extensions</h3>
+              <p class="bento-desc" data-i18n="service3_desc">Remy human hair micro-bonds and tape-ins for seamless, undetectable length &amp; volume.</p>
+              <div class="bento-price" data-i18n="service3_price">From 8,500 CZK · Consultation req.</div>
+            </div>
+            <div class="bento-accent-line"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS STRIP -->
+  <section id="testimonials-section">
+    <div class="gold-divider">
+      <div class="gold-divider-line"></div>
+      <div class="gold-divider-diamond"></div>
+      <div class="gold-divider-line"></div>
+    </div>
+    <div class="testimonial-track" id="testimonialTrack">
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"The balayage Lea created was beyond anything I've ever experienced. Pure artistry."</p>
+        <div class="testimonial-author">— Karolína M., Prague</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"I flew from Vienna just for the extensions. The quality is incomparable to anything in Austria."</p>
+        <div class="testimonial-author">— Sophie W., Vienna</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"The most sophisticated salon experience in Prague. Every detail speaks of excellence."</p>
+        <div class="testimonial-author">— Natasha R., Moscow</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"Three years of visits and every single time I leave feeling completely transformed."</p>
+        <div class="testimonial-author">— Jana P., Brno</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"Their color knowledge is encyclopedic. They knew exactly what would suit my complexion."</p>
+        <div class="testimonial-author">— Elena K., Dubai</div>
+      </div>
+      <!-- duplicate for seamless loop -->
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"The balayage Lea created was beyond anything I've ever experienced. Pure artistry."</p>
+        <div class="testimonial-author">— Karolína M., Prague</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"I flew from Vienna just for the extensions. The quality is incomparable to anything in Austria."</p>
+        <div class="testimonial-author">— Sophie W., Vienna</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"The most sophisticated salon experience in Prague. Every detail speaks of excellence."</p>
+        <div class="testimonial-author">— Natasha R., Moscow</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"Three years of visits and every single time I leave feeling completely transformed."</p>
+        <div class="testimonial-author">— Jana P., Brno</div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">"Their color knowledge is encyclopedic. They knew exactly what would suit my complexion."</p>
+        <div class="testimonial-author">— Elena K., Dubai</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STYLISTS SECTION -->
+  <section id="stylists-section">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="section-heading" data-i18n="stylists_heading">Meet Our <em>Artists</em></div>
+      <div class="section-subheading" data-i18n="stylists_sub">The Atelier of Excellence</div>
+    </div>
+    <div class="stylists-grid" style="max-width:1100px;margin:0 auto;">
+
+      <!-- Stylist 1 -->
+      <div class="stylist-card" id="stylist-1">
+        <div class="stylist-portrait-placeholder">
+          <div class="stylist-portrait-bg"></div>
+          <div class="stylist-silhouette"></div>
+          <svg viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="30" rx="22" ry="26" fill="rgba(201,169,110,0.4)"/>
+            <path d="M14 140 Q14 80 50 75 Q86 80 86 140" fill="rgba(201,169,110,0.25)"/>
+          </svg>
+        </div>
+        <div class="stylist-info">
+          <div class="stylist-name">Lea Nováková</div>
+          <div class="stylist-role" data-i18n="stylist1_role">Creative Director &amp; Master Colorist</div>
+          <p class="stylist-bio" data-i18n="stylist1_bio">15+ years transforming Prague's most discerning clients. Trained at Vidal Sassoon London and L'Oréal Academy Paris. Specializes in lived-in color and precision architecture cuts.</p>
+          <div class="stylist-specialty">
+            <span class="specialty-tag">Balayage</span>
+            <span class="specialty-tag">Color Correction</span>
+            <span class="specialty-tag">Precision Cut</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stylist 2 -->
+      <div class="stylist-card" id="stylist-2">
+        <div class="stylist-portrait-placeholder">
+          <div class="stylist-portrait-bg" style="background:linear-gradient(160deg,#1e1814 0%,#150f0c 100%);"></div>
+          <div class="stylist-silhouette"></div>
+          <svg viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="28" rx="20" ry="24" fill="rgba(201,169,110,0.35)"/>
+            <path d="M16 140 Q16 82 50 77 Q84 82 84 140" fill="rgba(201,169,110,0.2)"/>
+          </svg>
+        </div>
+        <div class="stylist-info">
+          <div class="stylist-name">Markéta Hrubá</div>
+          <div class="stylist-role" data-i18n="stylist2_role">Extension Specialist &amp; Stylist</div>
+          <p class="stylist-bio" data-i18n="stylist2_bio">Europe's finest Remy hair extension technician. Certified by Great Lengths and Balmain Hair Couture. Creates undetectable transformations for volume and length.</p>
+          <div class="stylist-specialty">
+            <span class="specialty-tag">Tape-Ins</span>
+            <span class="specialty-tag">Micro-Bonds</span>
+            <span class="specialty-tag">Bridal Hair</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stylist 3 -->
+      <div class="stylist-card" id="stylist-3">
+        <div class="stylist-portrait-placeholder">
+          <div class="stylist-portrait-bg" style="background:linear-gradient(160deg,#1a1612 0%,#0f0d0a 100%);"></div>
+          <div class="stylist-silhouette"></div>
+          <svg viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="29" rx="21" ry="25" fill="rgba(201,169,110,0.38)"/>
+            <path d="M15 140 Q15 81 50 76 Q85 81 85 140" fill="rgba(201,169,110,0.22)"/>
+          </svg>
+        </div>
+        <div class="stylist-info">
+          <div class="stylist-name">Petra Šimková</div>
+          <div class="stylist-role" data-i18n="stylist3_role">Senior Colorist &amp; Texture Artist</div>
+          <p class="stylist-bio" data-i18n="stylist3_bio">Specialist in transformative color journeys and keratin treatments. Known for her signature "Czech Porcelain Blonde" — a luminous platinum exclusive to Salon Lea.</p>
+          <div class="stylist-specialty">
+            <span class="specialty-tag">Highlights</span>
+            <span class="specialty-tag">Keratin</span>
+            <span class="specialty-tag">Toning</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAP SECTION -->
+  <section id="map-section">
+    <div style="max-width:1100px;margin:0 auto 56px;">
+      <div class="section-heading" data-i18n="map_heading">Find <em>Us</em></div>
+      <div class="section-subheading" data-i18n="map_sub">Heart of Old Town Prague</div>
+    </div>
+    <div class="map-container">
+      <div class="map-iframe-wrapper">
+        <div class="map-overlay-corner tl"></div>
+        <div class="map-overlay-corner tr"></div>
+        <div class="map-overlay-corner bl"></div>
+        <div class="map-overlay-corner br"></div>
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.187!2d14.41419!3d50.08405!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94e9a97a2fbd%3A0x3b7f3f2b68a18da1!2sAnensk%C3%A9%20n%C3%A1m.%20211%2F2%2C%20110%2000%20Star%C3%A9%20M%C4%9Bsto%2C%20Czechia!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Salon Lea Prague location">
+        </iframe>
+      </div>
+      <div class="map-info">
+        <div class="map-info-label" data-i18n="map_info_label">Our Studio</div>
+        <div class="map-address">Anenské<br>Náměstí 211/2<br>Prague 1</div>
+        <div class="map-details">
+          <div class="map-detail-item">
+            <span class="map-detail-label" data-i18n="map_hours_label">Opening Hours</span>
+            <span class="map-detail-value" data-i18n="map_hours">Mon–Fri: 9:00–20:00 · Sat: 9:00–18:00</span>
+          </div>
+          <div class="map-detail-item">
+            <span class="map-detail-label" data-i18n="map_phone_label">Telephone</span>
+            <span class="map-detail-value">+420 222 123 456</span>
+          </div>
+          <div class="map-detail-item">
+            <span class="map-detail-label" data-i18n="map_email_label">Electronic Mail</span>
+            <span class="map-detail-value">booking@salonlea.cz</span>
+          </div>
+          <div class="map-detail-item">
+            <span class="map-detail-label" data-i18n="map_metro_label">Metro / Transport</span>
+            <span class="map-detail-value" data-i18n="map_metro">Line A — Staroměstská (3 min walk)</span>
+          </div>
+        </div>
+        <a href="tel:+420222123456" class="map-cta-btn">
+          <span data-i18n="map_book_btn">Book Appointment</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">SALON <span>LEA</span></div>
+        <p class="footer-tagline" data-i18n="footer_tagline">A sanctuary of transformation in the heart of Prague's Old Town. Where every visit is an experience of pure luxury and artistry.</p>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer_services">Services</div>
+        <ul class="footer-links">
+          <li><a href="#" data-i18n="f_color">Hair Coloring</a></li>
+          <li><a href="#" data-i18n="f_cut">Haircuts &amp; Styling</a></li>
+          <li><a href="#" data-i18n="f_ext">Extensions</a></li>
+          <li><a href="#" data-i18n="f_treat">Treatments</a></li>
+          <li><a href="#" data-i18n="f_bridal">Bridal Hair</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer_studio">Studio</div>
+        <ul class="footer-links">
+          <li><a href="#" data-i18n="f_about">About Lea</a></li>
+          <li><a href="#" data-i18n="f_team">Our Team</a></li>
+          <li><a href="#" data-i18n="f_philosophy">Philosophy</a></li>
+          <li><a href="#" data-i18n="f_press">Press</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer_contact">Contact</div>
+        <ul class="footer-links">
+          <li><a href="#">Anenské nám. 211/2</a></li>
+          <li><a href="#">110 00 Prague 1</a></li>
+          <li><a href="tel:+420222123456">+420 222 123 456</a></li>
+          <li><a href="mailto:booking@salonlea.cz">booking@salonlea.cz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy" data-i18n="footer_copy">© 2024 Salon Lea s.r.o. · All Rights Reserved · Prague</div>
+      <div class="footer-social">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">TikTok</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- end scroll-container -->
+
+<script>
+// ============================================================
+//  TRANSLATIONS DICTIONARY
+// ============================================================
+const translations = {
+  en: {
+    nav_services: "Services", nav_stylists: "Stylists", nav_contact: "Contact",
+    hero_eyebrow: "Premium Hair & Color Studio — Prague 1",
+    hero_subtitle: "Where Artistry Meets Luxury · Anenské Náměstí",
+    scroll_label: "Discover",
+    services_title: "Signature",
+    service1_tag: "Color Mastery", service1_title: "Premium\nHair Coloring",
+    service1_desc: "Hand-painted balayage, precision highlights, and full-spectrum color treatments tailored to your unique bone structure and lifestyle. We use only Kérastase & L'Oréal Professionnel.",
+    service1_price: "From 2,800 CZK · 90–180 min",
+    service2_tag: "Precision Cut", service2_title: "Bespoke\nHaircuts",
+    service2_desc: "Architectural cuts sculpted to your face shape. From razor-sharp bobs to effortless layers.",
+    service2_price: "From 950 CZK · 45–60 min",
+    service3_tag: "Luxury Volume", service3_title: "Hair\nExtensions",
+    service3_desc: "Remy human hair micro-bonds and tape-ins for seamless, undetectable length & volume.",
+    service3_price: "From 8,500 CZK · Consultation req.",
+    stylists_heading: "Meet Our", stylists_sub: "The Atelier of Excellence",
+    stylist1_role: "Creative Director & Master Colorist",
+    stylist1_bio: "15+ years transforming Prague's most discerning clients. Trained at Vidal Sassoon London and L'Oréal Academy Paris. Specializes in lived-in color and precision architecture cuts.",
+    stylist2_role: "Extension Specialist & Stylist",
+    stylist2_bio: "Europe's finest Remy hair extension technician. Certified by Great Lengths and Balmain Hair Couture. Creates undetectable transformations for volume and length.",
+    stylist3_role: "Senior Colorist & Texture Artist",
+    stylist3_bio: "Specialist in transformative color journeys and keratin treatments. Known for her signature \"Czech Porcelain Blonde\" — a luminous platinum exclusive to Salon Lea.",
+    map_heading: "Find", map_sub: "Heart of Old Town Prague",
+    map_info_label: "Our Studio", map_hours_label: "Opening Hours",
+    map_hours: "Mon–Fri: 9:00–20:00 · Sat: 9:00–18:00",
+    map_phone_label: "Telephone", map_email_label: "Electronic Mail",
+    map_metro_label: "Metro / Transport",
+    map_metro: "Line A — Staroměstská (3 min walk)",
+    map_book_btn: "Book Appointment",
+    footer_tagline: "A sanctuary of transformation in the heart of Prague's Old Town. Where every visit is an experience of pure luxury and artistry.",
+    footer_services: "Services", footer_studio: "Studio", footer_contact: "Contact",
+    f_color: "Hair Coloring", f_cut: "Haircuts & Styling", f_ext: "Extensions",
+    f_treat: "Treatments", f_bridal: "Bridal Hair",
+    f_about: "About Lea", f_team: "Our Team", f_philosophy: "Philosophy", f_press: "Press",
+    footer_copy: "© 2024 Salon Lea s.r.o. · All Rights Reserved · Prague"
+  },
+  cz: {
+    nav_services: "Služby", nav_stylists: "Stylisté", nav_contact: "Kontakt",
+    hero_eyebrow: "Prémiový Kadeřnický Salon — Praha 1",
+    hero_subtitle: "Kde Umění Potkává Luxus · Anenské Náměstí",
+    scroll_label: "Objevit",
+    services_title: "Prémiové",
+    service1_tag: "Mistrovství Barev", service1_title: "Prémiové\nBarvení Vlasů",
+    service1_desc: "Ručně malovaný balayage, precizní melír a kompletní barvicí procedury přizpůsobené vašemu jedinečnému obličeji a životnímu stylu.",
+    service1_price: "Od 2 800 Kč · 90–180 min",
+    service2_tag: "Precizní Střih", service2_title: "Individuální\nStřihy",
+    service2_desc: "Architektonické střihy tvarované podle vašeho obličeje. Od ostrých bobů po lehké vrstvy.",
+    service2_price: "Od 950 Kč · 45–60 min",
+    service3_tag: "Luxusní Objem", service3_title: "Vlasové\nExtenze",
+    service3_desc: "Mikroprsteny a páskové extenze z pravých vlasů Remy pro bezproblémovou, neodhalitelnou délku a objem.",
+    service3_price: "Od 8 500 Kč · Nutná konzultace",
+    stylists_heading: "Naši", stylists_sub: "Atelier Dokonalosti",
+    stylist1_role: "Kreativní Ředitelka & Mistrová Koloristka",
+    stylist1_bio: "Přes 15 let proměn pro nejnáročnější klientky Prahy. Školení u Vidal Sassoon v Londýně a L'Oréal Academy v Paříži.",
+    stylist2_role: "Specialistka na Extenze & Stylistka",
+    stylist2_bio: "Nejlepší technik extenzí Remy v Evropě. Certifikovaná společnostmi Great Lengths a Balmain Hair Couture.",
+    stylist3_role: "Senior Koloristka & Texturní Umělkyně",
+    stylist3_bio: "Specialistka na transformační barevné cesty a keratinové procedury. Známá svou signaturou \"Czech Porcelain Blonde\".",
+    map_heading: "Najděte", map_sub: "Srdce Starého Města Prahy",
+    map_info_label: "Náš Salon", map_hours_label: "Otevírací Doba",
+    map_hours: "Po–Pá: 9:00–20:00 · So: 9:00–18:00",
+    map_phone_label: "Telefon", map_email_label: "E-mail",
+    map_metro_label: "Metro / Doprava",
+    map_metro: "Linka A — Staroměstská (3 min pěšky)",
+    map_book_btn: "Rezervovat Termín",
+    footer_tagline: "Útočiště proměny v srdci pražského Starého Města. Kde každá návštěva je zážitkem čistého luxusu.",
+    footer_services: "Služby", footer_studio: "Studio", footer_contact: "Kontakt",
+    f_color: "Barvení Vlasů", f_cut: "Střihy & Styling", f_ext: "Extenze",
+    f_treat: "Ošetření", f_bridal: "Svatební Vlasy",
+    f_about: "O Lee", f_team: "Náš Tým", f_philosophy: "Filozofie", f_press: "Tisk",
+    footer_copy: "© 2024 Salon Lea s.r.o. · Všechna práva vyhrazena · Praha"
+  },
+  ru: {
+    nav_services: "Услуги", nav_stylists: "Стилисты", nav_contact: "Контакт",
+    hero_eyebrow: "Премиальный Салон Волос — Прага 1",
+    hero_subtitle: "Где Искусство Встречает Роскошь · Аненске Намести",
+    scroll_label: "Открыть",
+    services_title: "Фирменные",
+    service1_tag: "Мастерство Цвета", service1_title: "Премиальное\nОкрашивание",
+    service1_desc: "Ручной балаяж, точные хайлайтсы и полный спектр цветовых процедур, адаптированных к вашей уникальной структуре лица и образу жизни.",
+    service1_price: "От 2 800 CZK · 90–180 мин",
+    service2_tag: "Точная Стрижка", service2_title: "Индивидуальные\nСтрижки",
+    service2_desc: "Архитектурные стрижки, скульптурированные под форму вашего лица. От чётких бобов до лёгких слоёв.",
+    service2_price: "От 950 CZK · 45–60 мин",
+    service3_tag: "Роскошный Объём", service3_title: "Наращивание\nВолос",
+    service3_desc: "Микрокольца и ленточное наращивание из волос Remy для бесшовной, незаметной длины и объёма.",
+    service3_price: "От 8 500 CZK · Требуется консультация",
+    stylists_heading: "Наши", stylists_sub: "Ателье Совершенства",
+    stylist1_role: "Креативный Директор & Мастер-Колорист",
+    stylist1_bio: "15+ лет преображений для самых взыскательных клиентов Праги. Обучение у Vidal Sassoon в Лондоне и L'Oréal Academy в Париже.",
+    stylist2_role: "Специалист по Наращиванию & Стилист",
+    stylist2_bio: "Лучший техник по наращиванию волос Remy в Европе. Сертифицирована Great Lengths и Balmain Hair Couture.",
+    stylist3_role: "Старший Колорист & Текстурный Художник",
+    stylist3_bio: "Специалист по трансформирующим цветовым процедурам и кератиновым уходам.",
+    map_heading: "Найдите", map_sub: "Сердце Старого Города Праги",
+    map_info_label: "Наш Салон", map_hours_label: "Часы Работы",
+    map_hours: "Пн–Пт: 9:00–20:00 · Сб: 9:00–18:00",
+    map_phone_label: "Телефон", map_email_label: "Электронная Почта",
+    map_metro_label: "Метро / Транспорт",
+    map_metro: "Линия A — Staroměstská (3 мин пешком)",
+    map_book_btn: "Записаться",
+    footer_tagline: "Место преображения в самом сердце Старого Города Праги. Где каждый визит — опыт чистой роскоши.",
+    footer_services: "Услуги", footer_studio: "Студия", footer_contact: "Контакт",
+    f_color: "Окрашивание", f_cut: "Стрижки & Стайлинг", f_ext: "Наращивание",
+    f_treat: "Процедуры", f_bridal: "Свадебные Причёски",
+    f_about: "О Леа", f_team: "Наша Команда", f_philosophy: "Философия", f_press: "Пресса",
+    footer_copy: "© 2024 Salon Lea s.r.o. · Все права защищены · Прага"
+  }
+};
+
+let currentLang = 'en';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang] && translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+}
+
+// ============================================================
+//  PRELOADER
+// ============================================================
+(function() {
+  const pbar = document.getElementById('pbar');
+  const pcounter = document.getElementById('pcounter');
+  const preloader = document.getElementById('preloader');
+  let prog = 0;
+  const logoEl = preloader.querySelector('.preloader-logo');
+  gsap.to(logoEl, { opacity: 1, duration: 0.6, delay: 0.2 });
+  const interval = setInterval(() => {
+    prog += Math.random() * 18;
+    if (prog >= 100) { prog = 100; clearInterval(interval); finishPreload(); }
+    pbar.style.width = prog + '%';
+    pcounter.textContent = Math.floor(prog) + '%';
+  }, 110);
+  function finishPreload() {
+    setTimeout(() => {
+      gsap.to(preloader, {
+        opacity: 0, duration: 0.7, ease: 'power2.inOut',
+        onComplete: () => { preloader.style.display = 'none'; initHeroAnimations(); }
+      });
+    }, 300);
+  }
+})();
+
+// ============================================================
+//  THREE.JS WEBGL ENGINE
+// ============================================================
+(function() {
+  const canvas = document.getElementById('webgl-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 4.6);
+  camera.lookAt(0, 0, 0);
+
+  // LIGHTING
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.0);
+  dirLight1.position.set(6, 6, 6);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffe4e1, 3.5);
+  dirLight2.position.set(-6, -2, -4);
+  scene.add(dirLight2);
+
+  const dirLight3 = new THREE.DirectionalLight(0xfff0e0, 2.0);
+  dirLight3.position.set(0, 8, -2);
+  scene.add(dirLight3);
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+  scene.add(ambientLight);
+
+  // TORUS KNOT — LIQUID PEARL SILK
+  const geometry = new THREE.TorusKnotGeometry(1.2, 0.28, 200, 32, 3, 5);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0xfff0f5,
+    metalness: 0.85,
+    roughness: 0.04
+  });
+  const knot = new THREE.Mesh(geometry, material);
+  knot.position.set(0, 0, 0);
+  scene.add(knot);
+
+  // MOUSE TRACKING
+  let mouseX = 0, mouseY = 0;
+  let targetRotX = 0, targetRotY = 0;
+  let currentRotX = 0, currentRotY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  // CAMERA Z SCROLL STATE
+  let cameraTargetZ = 4.6;
+  let cameraCurrentZ = 4.6;
+  let wireframeActive = false;
+
+  // SCROLL CAMERA ZOOM — controlled via GSAP proxy
+  const camProxy = { z: 4.6 };
+
+  // RESIZE
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ANIMATION LOOP
+  let time = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    time += 0.006;
+
+    // Mouse dampened rotation (fluid)
+    targetRotY = mouseX * 0.55;
+    targetRotX = mouseY * 0.35;
+    currentRotX = THREE.MathUtils.lerp(currentRotX, targetRotX, 0.05);
+    currentRotY = THREE.MathUtils.lerp(currentRotY, targetRotY, 0.05);
+
+    knot.rotation.x = currentRotX + time * 0.18;
+    knot.rotation.y = currentRotY + time * 0.22;
+    knot.rotation.z = time * 0.08;
+
+    // Camera Z smooth follow
+    cameraCurrentZ = THREE.MathUtils.lerp(cameraCurrentZ, camProxy.z, 0.04);
+    camera.position.z = cameraCurrentZ;
+    camera.lookAt(0, 0, 0);
+
+    // Light animation (subtle pulse)
+    dirLight1.intensity = 5.0 + Math.sin(time * 1.2) * 0.4;
+    dirLight2.intensity = 3.5 + Math.cos(time * 0.9) * 0.3;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // EXPOSE for ScrollTrigger integration
+  window._salonLea = {
+    camProxy, material, knot, camera,
+    setWireframe: (val) => {
+      material.wireframe = val;
+      wireframeActive = val;
+      if (val) {
+        material.color.set(0xffd166);
+        material.metalness = 0.2;
+        material.roughness = 0.8;
+      } else {
+        material.color.set(0xfff0f5);
+        material.metalness = 0.85;
+        material.roughness = 0.04;
+      }
+    }
+  };
+})();
+
+// ============================================================
+//  PARTICLE ENGINE (2D Canvas overlay)
+// ============================================================
+(function() {
+  const pc = document.getElementById('particle-canvas');
+  const ctx = pc.getContext('2d');
+  pc.width = window.innerWidth;
+  pc.height = window.innerHeight;
+
+  const PARTICLE_COUNT = 2600;
+  let particles = [];
+  let mode = 'ambient'; // 'ambient' | 'diagonal'
+  let diagonalProgress = 0;
+
+  class Particle {
+    constructor(i) {
+      this.i = i;
+      this.reset();
+      // Distribute evenly at start
+      this.x = Math.random() * pc.width;
+      this.y = Math.random() * pc.height;
+      this.alpha = Math.random() * 0.5;
+    }
+    reset() {
+      this.x = Math.random() * pc.width;
+      this.y = Math.random() * pc.height;
+      this.baseX = this.x;
+      this.baseY = this.y;
+      this.vx = 0;
+      this.vy = 0;
+      this.size = Math.random() * 1.6 + 0.3;
+      this.alpha = 0;
+      this.targetAlpha = Math.random() * 0.45 + 0.05;
+      this.speed = Math.random() * 2.2 + 0.8;
+      this.color = Math.random() > 0.6 ? '#ffd166' : '#ff6b9d';
+    }
+    updateAmbient(t) {
+      this.alpha += (this.targetAlpha - this.alpha) * 0.03;
+      this.x = this.baseX + Math.sin(t * 0.5 + this.i * 0.02) * 20;
+      this.y = this.baseY + Math.cos(t * 0.4 + this.i * 0.015) * 14;
+    }
+    updateDiagonal(dp) {
+      // shoots up-right at 45 degrees
+      const speed = this.speed * (1 + dp * 3);
+      this.x += speed * 1.5;
+      this.y -= speed * 1.5;
+      this.alpha = Math.min(this.targetAlpha + dp * 0.5, 0.9);
+      if (this.x > pc.width + 40 || this.y < -40) {
+        // reset to bottom-left area
+        this.x = Math.random() * pc.width * 0.4;
+        this.y = pc.height * 0.5 + Math.random() * pc.height * 0.5;
+      }
+    }
+    updateReturn(dp) {
+      this.x += (this.baseX - this.x) * 0.04;
+      this.y += (this.baseY - this.y) * 0.04;
+      this.alpha *= 0.985;
+      this.targetAlpha = Math.random() * 0.3 + 0.05;
+    }
+    draw() {
+      ctx.globalAlpha = Math.max(0, this.alpha);
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push(new Particle(i));
+  }
+
+  let t = 0;
+  let diagActive = false;
+  let returnActive = false;
+
+  function loop() {
+    requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, pc.width, pc.height);
+    ctx.globalAlpha = 1;
+    t += 0.016;
+
+    for (let p of particles) {
+      if (diagActive) {
+        p.updateDiagonal(0.7);
+      } else if (returnActive) {
+        p.updateReturn();
+      } else {
+        p.updateAmbient(t);
+      }
+      p.draw();
+    }
+    ctx.globalAlpha = 1;
+  }
+  loop();
+
+  window.addEventListener('resize', () => {
+    pc.width = window.innerWidth;
+    pc.height = window.innerHeight;
+  });
+
+  window._particleEngine = {
+    setMode: (m) => {
+      diagActive = m === 'diagonal';
+      returnActive = m === 'return';
+    }
+  };
+})();
+
+// ============================================================
+//  GSAP SCROLL TRIGGERS & ANIMATIONS
+// ============================================================
+function initHeroAnimations() {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // HERO entry animations
+  const tl = gsap.timeline({ delay: 0.2 });
+  tl.to('.hero-eyebrow', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' })
+    .to('.hero-title', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.6')
+    .to('.hero-subtitle', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, '-=0.5')
+    .to('#scroll-hint', { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.2');
+
+  // NAVBAR SCROLL STATE
+  ScrollTrigger.create({
+    start: 'top -60px',
+    onEnter: () => document.getElementById('navbar').classList.add('scrolled'),
+    onLeaveBack: () => document.getElementById('navbar').classList.remove('scrolled')
+  });
+
+  // PROGRESS BAR
+  ScrollTrigger.create({
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      document.getElementById('progress-bar').style.width = (self.progress * 100) + '%';
+    }
+  });
+
+  // CAMERA CINEMATIC ZOOM — slow heavy scrub on hero scroll
+  gsap.to(window._salonLea.camProxy, {
+    z: 1.6,
+    ease: 'power2.inOut',
+    scrollTrigger: {
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 1.5   // 1.5 second scrub lag — luxurious cinematic delay
+    }
+  });
+  // CAMERA PULL BACK after services
+  gsap.to(window._salonLea.camProxy, {
+    z: 4.6,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '#stylists-section',
+      start: 'top 80%',
+      end: 'top top',
+      scrub: 1.2
+    }
+  });
+
+  // SERVICES SECTION LABEL FADE IN
+  gsap.to('#services-label', {
+    opacity: 1, duration: 0.8,
+    scrollTrigger: {
+      trigger: '#services-section',
+      start: 'top 70%',
+    }
+  });
+
+  // WIREFRAME & PARTICLE DIAGONAL MATRIX TRIGGER
+  ScrollTrigger.create({
+    trigger: '#services-section',
+    start: 'top 30%',
+    end: 'bottom 60%',
+    onEnter: () => {
+      window._salonLea.setWireframe(true);
+      document.getElementById('particle-canvas').style.opacity = '1';
+      window._particleEngine.setMode('diagonal');
+      // pulse labels
+      firePulseLabels();
+    },
+    onLeave: () => {
+      window._salonLea.setWireframe(false);
+      window._particleEngine.setMode('return');
+      setTimeout(() => {
+        document.getElementById('particle-canvas').style.opacity = '0';
+        window._particleEngine.setMode('ambient');
+      }, 1200);
+    },
+    onEnterBack: () => {
+      window._salonLea.setWireframe(true);
+      document.getElementById('particle-canvas').style.opacity = '1';
+      window._particleEngine.setMode('diagonal');
+    },
+    onLeaveBack: () => {
+      window._salonLea.setWireframe(false);
+      window._particleEngine.setMode('return');
+      setTimeout(() => {
+        document.getElementById('particle-canvas').style.opacity = '0';
+      }, 1000);
+    }
+  });
+
+  // BENTO GRID DIAGONAL SLIDE — 45 degrees up and right
+  gsap.fromTo('#bento-grid',
+    { x: 0, y: 0, opacity: 0 },
+    {
+      opacity: 1,
+      duration: 0.6,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#services-section',
+        start: 'top 50%',
+      }
+    }
+  );
+
+  // Bento diagonal exit
+  gsap.to('#bento-grid', {
+    x: '130vw',
+    y: '-130vh',
+    ease: 'power3.in',
+    scrollTrigger: {
+      trigger: '#services-section',
+      start: '70% top',
+      end: 'bottom top',
+      scrub: 0.8
+    }
+  });
+
+  // Individual bento cards stagger reveal
+  gsap.fromTo(['#bento-1','#bento-2','#bento-3'],
+    { opacity: 0, y: 40, scale: 0.96 },
+    {
+      opacity: 1, y: 0, scale: 1,
+      stagger: 0.12, duration: 0.7, ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#services-section',
+        start: 'top 45%'
+      }
+    }
+  );
+
+  // SERVICES LABEL hide as bento appears
+  gsap.to('#services-label', {
+    opacity: 0,
+    scrollTrigger: {
+      trigger: '#services-section',
+      start: 'top 30%',
+      end: 'top 15%',
+      scrub: true
+    }
+  });
+
+  // STYLISTS section reveal
+  gsap.fromTo(['#stylist-1','#stylist-2','#stylist-3'],
+    { opacity: 0, y: 60 },
+    {
+      opacity: 1, y: 0,
+      stagger: 0.18, duration: 0.85, ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#stylists-section',
+        start: 'top 65%'
+      }
+    }
+  );
+
+  // MAP section reveal
+  gsap.fromTo('.map-iframe-wrapper, .map-info',
+    { opacity: 0, y: 40 },
+    {
+      opacity: 1, y: 0,
+      stagger: 0.2, duration: 0.8, ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#map-section',
+        start: 'top 70%'
+      }
+    }
+  );
+
+  // FOOTER reveal
+  gsap.fromTo('.footer-grid > div',
+    { opacity: 0, y: 30 },
+    {
+      opacity: 1, y: 0,
+      stagger: 0.1, duration: 0.6, ease: 'power2.out',
+      scrollTrigger: {
+        trigger: 'footer',
+        start: 'top 80%'
+      }
+    }
+  );
+}
+
+// ============================================================
+//  DATA PULSE LABELS — diagonal electrical signals
+// ============================================================
+function firePulseLabels() {
+  const labels = ['#pulse-1','#pulse-2','#pulse-3','#pulse-4'];
+  const startPositions = [
+    { x: '10vw', y: '80vh' }, { x: '20vw', y: '90vh' },
+    { x: '5vw', y: '70vh' }, { x: '15vw', y: '85vh' }
+  ];
+  labels.forEach((sel, i) => {
+    const el = document.querySelector(sel);
+    gsap.set(el, { left: startPositions[i].x, top: startPositions[i].y, opacity: 0 });
+    gsap.to(el, {
+      opacity: 1, duration: 0.3, delay: i * 0.25,
+      onComplete: () => {
+        gsap.to(el, {
+          x: '80vw', y: '-80vh',
+          duration: 1.8 + i * 0.3,
+          ease: 'power1.in',
+          opacity: 0,
+          delay: 0.1,
+          onComplete: () => {
+            gsap.set(el, { x: 0, y: 0, opacity: 0, left: startPositions[i].x, top: startPositions[i].y });
+            if (document.getElementById('particle-canvas').style.opacity === '1') {
+              // re-fire for looping
+              setTimeout(() => firePulseLabels(), 800);
+            }
+          }
+        });
+      }
+    });
+  });
+}
+
+// ============================================================
+//  BENTO CARD MOUSE TILT
+// ============================================================
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / (rect.width / 2);
+    const dy = (e.clientY - cy) / (rect.height / 2);
+    card.style.transform = `perspective(900px) rotateX(${-dy * 7}deg) rotateY(${dx * 9}deg) scale3d(1.03,1.03,1.03)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+    card.style.transition = 'transform 0.5s ease';
+  });
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'transform 0.1s ease';
+  });
+});
+
+// ============================================================
+//  NAVBAR SCROLL ACTIVE LINKS
+// ============================================================
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = ['hero','services-section','stylists-section','map-section'];
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY + 120;
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.offsetTop;
+    const bot = top + el.offsetHeight;
+    if (scrollY >= top && scrollY < bot) {
+      navLinks.forEach(l => {
+        l.style.color = l.getAttribute('href') === '#' + id
+          ? 'var(--gold)' : 'rgba(255,248,242,0.65)';
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
